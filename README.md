@@ -12,15 +12,15 @@ Master DSBD & IA, Faculté des Sciences Ben M'Sik, Université Hassan II de Casa
 
 ## What this repository contains
 
-| Area | What lives here |
-| --- | --- |
-| `app/` | FastAPI application, pytest suite, multi-stage Dockerfile |
-| `terraform/` | AWS infrastructure: 2 EC2 instances, security group, key pair |
-| `ansible/` | Inventory and roles to configure nodes and install k3s |
-| `k8s/` | Kubernetes manifests: namespace, Deployment, Service, Ingress, HPA |
-| `jenkins/` | `Jenkinsfile` (build, test, image, deploy) and deploy script |
-| `monitoring/` | Helm values for kube-prometheus-stack and Loki |
-| `docs/` | Project plan, architecture diagram, report, screenshots |
+| Area          | What lives here                                                    |
+| ------------- | ------------------------------------------------------------------ |
+| `app/`        | FastAPI application, pytest suite, multi-stage Dockerfile          |
+| `terraform/`  | AWS infrastructure: 2 EC2 instances, security group, key pair      |
+| `ansible/`    | Inventory and roles to configure nodes and install k3s             |
+| `k8s/`        | Kubernetes manifests: namespace, Deployment, Service, Ingress, HPA |
+| `jenkins/`    | `Jenkinsfile` (build, test, image, deploy) and deploy script       |
+| `monitoring/` | Helm values for kube-prometheus-stack and Loki                     |
+| `docs/`       | Project plan, architecture diagram, report, screenshots            |
 
 ## Architecture
 
@@ -46,7 +46,7 @@ The work is managed as a Scrum project in Jira (key `OPSN`): 7 epics, 27 user st
 Team roles (5 members):
 
 - **M1** – Scrum Master: Jira hygiene, coaching, ceremonies (no coding, no documentation)
-- **M2** – Product Owner *and* developer: backlog priority + Terraform, dashboard, report
+- **M2** – Product Owner _and_ developer: backlog priority + Terraform, dashboard, report
 - **M3** – Developer: Ansible, k3s, Prometheus stack, reproduction guide
 - **M4** – Developer: Jenkins, pipeline, registry, rebuild test
 - **M5** – Developer: FastAPI, Docker, Kubernetes manifests, Loki
@@ -60,6 +60,24 @@ Team roles (5 members):
 - [`docs/project-brief.pdf`](docs/project-brief.pdf) – the assignment statement.
 
 ## Getting started
+
+### Run the API locally
+
+Requires Python 3.12+.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r app/requirements-dev.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Then check:
+
+- `curl http://127.0.0.1:8000/health` → `{"status":"ok"}`
+- `http://127.0.0.1:8000/docs` → OpenAPI (Swagger UI)
+
+### Deploy the platform
 
 The platform is not deployed yet. Setup instructions (Terraform → Ansible → Jenkins →
 Kubernetes → monitoring) will be added to this README as each epic is delivered, and

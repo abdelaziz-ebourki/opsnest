@@ -9,13 +9,31 @@ Master DSBD & IA, Faculté des Sciences Ben M'Sik, Université Hassan II de Casa
 
 ## Architecture
 
-```
-Developer ──git push──► Jenkins ──► tests ──► Docker image ──► Docker Hub
-                                                                  │
-                                                                  ▼
-AWS (free tier)                          kubectl deploy / rollout
-├── master node  (t3.micro)   k3s server · Jenkins · Traefik
-└── worker node  (t3.micro)   k3s agent · OpsNest API · monitoring
+```mermaid
+flowchart LR
+    subgraph AWS["k3s cluster · AWS free tier (2 × t3.micro, Ubuntu 24.04)"]
+        direction LR
+        subgraph Master["master node"]
+            Server["k3s server"]
+            Jenkins["Jenkins"]
+            Traefik["Traefik"]
+            Server --- Jenkins --- Traefik
+        end
+        subgraph Worker["worker node"]
+            Agent["k3s agent"]
+            API["OpsNest API"]
+            Mon["Prometheus · Grafana · Loki"]
+            Agent --- API --- Mon
+        end
+        Server --- Agent
+        Traefik -->|"Ingress"| API
+    end
+
+    Dev["Developer"] -->|"git push"| Jenkins
+    Jenkins -->|"tests, build"| Img["Docker image"]
+    Img -->|"push"| Hub["Docker Hub"]
+    Hub -->|"image pull"| AWS
+    Jenkins -->|"kubectl deploy / rollout"| AWS
 ```
 
 - **Cloud:** AWS free tier, 2 × `t3.micro` (Ubuntu 24.04)

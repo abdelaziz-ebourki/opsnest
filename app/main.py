@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 app = FastAPI(title="OpsNest API")
 
@@ -12,6 +12,12 @@ class ItemCreate(BaseModel):
 class ItemUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = None
+
+    @model_validator(mode="after")
+    def reject_null_name(self) -> "ItemUpdate":
+        if "name" in self.model_fields_set and self.name is None:
+            raise ValueError("name cannot be null")
+        return self
 
 
 class Item(ItemCreate):

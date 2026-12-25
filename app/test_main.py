@@ -94,3 +94,14 @@ def test_invalid_payload_returns_422(client):
 
     client.post("/items", json={"name": "valid"})
     assert client.patch("/items/1", json={"name": ""}).status_code == 422
+
+
+def test_patch_rejects_null_name(client):
+    client.post("/items", json={"name": "gateway", "description": "Edge proxy"})
+
+    rejected = client.patch("/items/1", json={"name": None})
+    assert rejected.status_code == 422
+    assert client.get("/items/1").json() == {
+        "id": 1, "name": "gateway", "description": "Edge proxy"
+    }
+    assert client.patch("/items/1", json={"description": None}).status_code == 200

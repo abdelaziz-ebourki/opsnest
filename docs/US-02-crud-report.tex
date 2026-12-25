@@ -1,0 +1,159 @@
+% ============================================================
+%  OpsNest - US-02 Items CRUD API - Short task report
+%  Master DSBD & IA, DevOps module
+%  Compile: pdflatex docs/US-02-crud-report.tex
+% ============================================================
+\documentclass[a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.2cm, top=1cm, bottom=1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs, tabularx, array}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\definecolor{darkblue}{HTML}{123B5C}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{lightblue}{HTML}{EAF1F8}
+\definecolor{codebg}{HTML}{F4F7FA}
+\definecolor{grey}{HTML}{5A6A7A}
+\definecolor{grid}{HTML}{C8D4E0}
+
+\hypersetup{colorlinks=true, linkcolor=accent, urlcolor=accent}
+\pagestyle{plain}
+
+\setlength{\tabcolsep}{4pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.05}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{accent},
+  xleftmargin=6pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  columns=fullflexible,
+}
+
+\newcommand{\secbar}[1]{%
+  \vspace{3pt}%
+  {\color{accent}\normalsize\bfseries #1}%
+  \vspace{1pt}%
+  \par\noindent\rule{\linewidth}{0.4pt}\par
+}
+
+\begin{document}
+
+{\color{darkblue}\LARGE\bfseries OpsNest --- US-02 Items CRUD API\par}
+{\small\color{grey}LAJANE MOUAD\par}
+\vspace{2pt}
+
+\secbar{1. Goal}
+\textbf{User story:} ``As a consumer, I want to create, list and read items, so that the API does real work and the pipeline tests something meaningful.''
+\\
+\textbf{Dependency:} US-01 (FastAPI skeleton with \texttt{GET /health}).
+
+\secbar{2. Acceptance criteria}
+\footnotesize
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|c|}
+\hline
+\rowcolor{lightblue}
+\textbf{Criterion} & \textbf{How it is met} & \textbf{Status} \\
+\hline
+\texttt{POST /items} validates the payload and returns the created item &
+Pydantic \texttt{ItemCreate} (required \texttt{name}, 1--100 chars; optional \texttt{description}); invalid body $\to$ \texttt{422}, valid body $\to$ \texttt{201} with \texttt{id} &
+Done \\
+\hline
+\texttt{GET /items} returns the list; \texttt{GET /items/\{id\}} returns \texttt{404} for an unknown id &
+Returns all stored items as a JSON array; helper \texttt{\_get\_item\_or\_404} raises \texttt{HTTPException(404)} with \texttt{\{"detail":"Item not found"\}} &
+Done \\
+\hline
+Storage is in memory; models are defined with Pydantic &
+Python dict \texttt{dict[int, Item]} + auto-increment counter \texttt{\_next\_id}; \texttt{ItemCreate}, \texttt{ItemUpdate}, \texttt{Item} inherit \texttt{BaseModel} &
+Done \\
+\hline
+\end{tabularx}
+\normalsize
+
+\secbar{3. Subtasks}
+\footnotesize
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|c|}
+\hline
+\rowcolor{lightblue}
+\textbf{Jira subtask} & \textbf{Deliverable} & \textbf{Status} \\
+\hline
+PROJ-8 $\cdot$ Pydantic request/response models &
+\texttt{ItemCreate}, \texttt{ItemUpdate}, \texttt{Item} in \texttt{app/main.py} & Done \\
+\hline
+PROJ-9 $\cdot$ Three endpoints with error handling &
+\texttt{POST /items}, \texttt{GET /items}, \texttt{GET /items/\{id\}} (plus \texttt{PUT}, \texttt{PATCH}, \texttt{DELETE} for full CRUD) & Done \\
+\hline
+PROJ-10 $\cdot$ Manual smoke test with \texttt{curl} &
+Live uvicorn server tested with \texttt{curl}; commands documented in \texttt{README.md} & Done \\
+\hline
+\end{tabularx}
+\normalsize
+
+\secbar{4. How it works (in short)}
+FastAPI maps each \texttt{@app.get(...)} / \texttt{@app.post(...)} decorator to a Python function. Before a function runs, Pydantic validates the JSON body or path parameter and returns \texttt{422} on error. The function reads or writes the in-memory dictionary and returns a Python object; FastAPI serializes it to JSON using \texttt{response\_model}. No database is used, so restarting the server clears the items --- as planned.
+
+\footnotesize
+\begin{tabularx}{\linewidth}{|l|l|X|}
+\hline
+\rowcolor{lightblue}
+\textbf{Method} & \textbf{Endpoint} & \textbf{Result} \\
+\hline
+GET & \texttt{/health} & \texttt{200} \texttt{\{"status":"ok"\}} (kept from US-01) \\
+\hline
+POST & \texttt{/items} & \texttt{201} created item, \texttt{422} invalid payload \\
+\hline
+GET & \texttt{/items} & \texttt{200} list of items \\
+\hline
+GET & \texttt{/items/\{id\}} & \texttt{200} item, \texttt{404} unknown \\
+\hline
+PUT / PATCH / DELETE & \texttt{/items/\{id\}} & Extra CRUD operations, \texttt{404} unknown, \texttt{204} on delete \\
+\hline
+\end{tabularx}
+\normalsize
+
+\secbar{5. Verification}
+\textbf{Automated tests} (\texttt{app/test\_main.py}, 10 tests with \texttt{TestClient}): \texttt{10 passed}, \texttt{100\%} coverage of \texttt{app/main.py}. Covers create/read/list, \texttt{404}, \texttt{PUT}/\texttt{PATCH}/\texttt{DELETE}, and \texttt{422} validation.
+\\
+\textbf{Manual smoke test (\texttt{curl}, live server):}
+
+\footnotesize
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{lightblue}
+\textbf{Request} & \textbf{Observed response} \\
+\hline
+\texttt{GET /health} & \texttt{200} \texttt{\{"status":"ok"\}} \\
+\hline
+\texttt{POST /items} \texttt{\{"name":"gateway","description":"Edge proxy"\} } & \texttt{201} \texttt{\{"name":"gateway","description":"Edge proxy","id":1\}} \\
+\hline
+\texttt{POST /items} \texttt{\{"name":""\}} & \texttt{422} \texttt{string\_too\_short (body.name)} \\
+\hline
+\texttt{GET /items} & \texttt{200} list with both created items \\
+\hline
+\texttt{GET /items/1} & \texttt{200} gateway item \\
+\hline
+\texttt{GET /items/999} & \texttt{404} \texttt{\{"detail":"Item not found"\}} \\
+\hline
+\end{tabularx}
+\normalsize
+
+\secbar{6. Files \& commands}
+\textbf{Changed:} \texttt{app/main.py} (models, store, endpoints), \texttt{app/test\_main.py} (new), \texttt{README.md} (endpoints, test \& \texttt{curl} instructions).
+\begin{lstlisting}
+pip install -r app/requirements-dev.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+pytest --cov=app
+\end{lstlisting}
+{\footnotesize\color{grey}Interactive API docs: \url{http://127.0.0.1:8000/docs} $\cdot$ Result: all US-02 acceptance criteria met.}
+
+\end{document}

@@ -67,6 +67,45 @@ Then check:
 - `curl http://127.0.0.1:8000/health` → `{"status":"ok"}`
 - `http://127.0.0.1:8000/docs` → OpenAPI (Swagger UI)
 
+### API endpoints
+
+Items are stored in memory (no database) with auto-incrementing integer IDs.
+
+| Method | Endpoint | Purpose |
+| ------ | -------- | ------- |
+| `GET` | `/health` | Liveness/readiness probe used by Kubernetes |
+| `GET` | `/items` | List all items |
+| `POST` | `/items` | Create an item (`{"name": "...", "description": "..."}`), returns `201` |
+| `GET` | `/items/{id}` | Read one item, `404` when unknown |
+| `PUT` | `/items/{id}` | Replace an item, `404` when unknown |
+| `PATCH` | `/items/{id}` | Partially update an item, `404` when unknown |
+| `DELETE` | `/items/{id}` | Delete an item, returns `204`, `404` when unknown |
+
+### Run the tests
+
+```bash
+pytest --cov=app
+```
+
+### Manual smoke test with curl
+
+With the server running (`uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`):
+
+```bash
+curl -i http://127.0.0.1:8000/health
+curl -i -X POST http://127.0.0.1:8000/items \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"gateway","description":"Edge proxy"}'
+curl -i -X POST http://127.0.0.1:8000/items \
+  -H 'Content-Type: application/json' -d '{"name":""}'
+curl -i http://127.0.0.1:8000/items
+curl -i http://127.0.0.1:8000/items/1
+curl -i http://127.0.0.1:8000/items/999
+```
+
+Expected: `201` on the valid POST, `422` on the empty name, `200` on the list and
+existing item, `404 {"detail":"Item not found"}` on `/items/999`.
+
 ## Cost control
 
 AWS instances are stopped when the environment is idle, and the whole environment can

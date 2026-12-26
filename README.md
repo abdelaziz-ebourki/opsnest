@@ -46,7 +46,7 @@ flowchart LR
 | Path        | Contents                                                     |
 | ----------- | ------------------------------------------------------------ |
 | `app/`       | FastAPI application (`main.py`), Python dependency manifests |
-| `terraform/` | AWS infrastructure skeleton (versions, provider, variables)  |
+| `terraform/` | AWS infrastructure (S3 state backend, key pair, SG, EC2)    |
 | `docs/`      | Project documentation (PDF and Typst sources)                |
 | `README.md`  | Project overview and local setup                             |
 
@@ -107,23 +107,37 @@ curl -i http://127.0.0.1:8000/items/999
 Expected: `201` on the valid POST, `422` on the empty name, `200` on the list and
 existing item, `404 {"detail":"Item not found"}` on `/items/999`.
 
-### Validate the Terraform skeleton
+### Provision the Terraform infrastructure
 
-Requires Terraform 1.9+.
+Requires Terraform 1.9+ and AWS credentials configured locally (never committed), e.g.
+`export AWS_PROFILE=main-iam-user`.
 
 ```bash
 cd terraform
 terraform init
 terraform validate
-terraform plan
+terraform plan -out=instance.tfplan
+terraform apply instance.tfplan
+terraform output
 ```
 
-With no resources declared yet, `plan` reports `No changes`. Region, instance type and
-key name are variables with defaults in `variables.tf` (`eu-west-3`, `t3.micro`,
-`opsnest-key`); override them with `-var="aws_region=..."` or a local, gitignored
-`terraform.tfvars`. State files, plans and the `.terraform/` directory are gitignored
-(the provider lock file `.terraform.lock.hcl` is committed) — run `terraform plan`
-before every `apply`.
+This creates an EC2 key pair from the local public key (`~/.ssh/opsnest.pub`, the
+private key never leaves the workstation), a security group (SSH `22` from the team IP
+in the gitignored `terraform.tfvars`, `80`/`443` public, all other ports internal
+between the nodes), and two Ubuntu 24.04 `t3.micro` instances tagged
+`Project=OpsNest`, `Role=master|worker`. Region, instance type and key name are
+variables with defaults in `variables.tf` (`eu-north-1` — the project region assigned
+to this account — `t3.micro`, `opsnest-key`). State is stored in a shared, versioned,
+encrypted S3 backend with locking (`backend.tf`); plan files, local state and the
+`.terraform/` directory are gitignored (the provider lock file is committed) — always
+run `terraform plan` before `apply`.
+
+Verify SSH access to both nodes:
+
+```bash
+ssh -i ~/.ssh/opsnest ubuntu@$(terraform output -raw master_public_ip)
+ssh -i ~/.ssh/opsnest ubuntu@$(terraform output -raw worker_public_ip)
+```
 
 ## Cost control
 

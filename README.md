@@ -110,3 +110,20 @@ existing item, `404 {"detail":"Item not found"}` on `/items/999`.
 
 AWS instances are stopped when the environment is idle, and the whole environment can
 be destroyed with `terraform destroy`.
+
+## Images Docker
+
+Le `Dockerfile` construit l'image de l'API. Chaque image est taguée avec le hash court du commit Git, au format `opsnest/api:<short-sha>`.
+
+Exemple : `opsnest/api:b3f7bac`
+
+Le hash est celui de `git rev-parse --short HEAD`, donc une image correspond toujours à un commit précis.
+
+### Construire et lancer une image
+
+```bash
+docker build -t opsnest/api:$(git rev-parse --short HEAD) .
+docker run --rm -p 8000:8000 opsnest/api:$(git rev-parse --short HEAD)
+```
+
+Le tag `opsnest/api:dev` est réservé au développement local, avec `docker compose up --build`.

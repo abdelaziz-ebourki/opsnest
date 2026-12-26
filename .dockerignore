@@ -1,0 +1,9 @@
+.git
+.venv
+.pytest_cache
+.coverage
+docs
+tests
+**/__pycache__
+**/*.pyc
+app/test_*.py

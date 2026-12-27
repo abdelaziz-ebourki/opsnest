@@ -47,6 +47,7 @@ flowchart LR
 | ----------- | ------------------------------------------------------------ |
 | `app/`       | FastAPI application (`main.py`), Python dependency manifests |
 | `terraform/` | AWS infrastructure (S3 state backend, key pair, SG, EC2)    |
+| `scripts/`   | EC2 start/stop helper scripts (bash; WSL2/Git Bash on Windows) |
 | `docs/`      | Project documentation (PDF and Typst sources)                |
 | `README.md`  | Project overview and local setup                             |
 
@@ -141,8 +142,54 @@ ssh -i ~/.ssh/opsnest ubuntu@$(terraform output -raw worker_public_ip)
 
 ## Cost control
 
-AWS instances are stopped when the environment is idle, and the whole environment can
-be destroyed with `terraform destroy`.
+### Budget alarm
+
+A monthly AWS Budget `opsnest-monthly` (USD 10, COST) emails the account owner at
+80% of actual spend and 100% of forecasted spend. Recreate it with:
+
+```bash
+export AWS_PROFILE=main-iam-user AWS_DEFAULT_REGION=us-east-1
+aws budgets create-budget --account-id <account-id> \
+  --budget '{"BudgetName":"opsnest-monthly","BudgetLimit":{"Amount":"10","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"<your-email>"}]},{"Notification":{"NotificationType":"FORECASTED","ComparisonOperator":"GREATER_THAN","Threshold":100},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"<your-email>"}]}]'
+```
+
+Console equivalent: Billing → Budgets → Create budget → USD 10 monthly cost budget with
+the same email alerts. Check spend any time with
+`aws budgets describe-budgets --account-id <account-id>`.
+
+### Start/stop scripts
+
+Instances are stopped when the environment is idle — two `t3.micro` running 24/7 would
+burn through the account credits; stopped instances only bill their EBS volumes.
+
+```bash
+./scripts/stop.sh   # stop master + worker, wait until stopped
+./scripts/start.sh  # start both, wait until running, print the new public IPs
+```
+
+The scripts resolve instance IDs from Terraform outputs (`AWS_PROFILE` defaults to
+`main-iam-user`, region `eu-north-1`). On Windows, run them under WSL2 or Git Bash, or
+use the raw commands:
+
+```bash
+aws ec2 stop-instances --region eu-north-1 --instance-ids <master-id> <worker-id>
+aws ec2 start-instances --region eu-north-1 --instance-ids <master-id> <worker-id>
+```
+
+Public IPs change on every start — re-read them with `terraform output` (after a
+refresh) or `aws ec2 describe-instances`. Stop/start is idempotent: stopping stopped
+instances is a no-op.
+
+### Teardown rehearsal (`terraform destroy`)
+
+Destroying deletes the instances **and their disks** — there is no data on them yet by
+design (in-memory app store), and the S3 state bucket survives a destroy. The full
+cycle was rehearsed once: `terraform plan -destroy -out=destroy.tfplan` (review: 4 to
+destroy) → `terraform apply destroy.tfplan` → `terraform plan -out=instance.tfplan` →
+`terraform apply instance.tfplan` → `./scripts/stop.sh`. Terminated instances linger in
+`describe-instances` output (state `terminated`) for about an hour; recreated instances
+get new IDs, security group and public IPs.
 
 ## Images Docker
 

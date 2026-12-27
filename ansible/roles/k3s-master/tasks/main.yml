@@ -19,3 +19,16 @@
     path: /var/lib/rancher/k3s/server/node-token
     timeout: 120
   when: not ansible_check_mode
+
+- name: Read the k3s node token from the master
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/node-token
+  register: k3s_token_file
+  no_log: true
+  when: not ansible_check_mode
+
+- name: Keep the node token in a protected fact
+  ansible.builtin.set_fact:
+    k3s_node_token: "{{ k3s_token_file.content | b64decode | trim }}"
+  no_log: true
+  when: not ansible_check_mode

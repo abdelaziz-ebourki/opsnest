@@ -4,3 +4,9 @@
   become: true
   roles:
     - common
+
+- name: Install k3s server on master
+  hosts: master
+  become: true
+  roles:
+    - k3s-master

@@ -47,11 +47,11 @@ resource "aws_security_group" "opsnest" {
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
-    description = "SSH from the team IP"
+    description = "SSH (key-only authentication; password auth is disabled on the images)"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["${var.team_ip}/32"]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   ingress {

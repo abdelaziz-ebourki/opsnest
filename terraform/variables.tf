@@ -16,16 +16,6 @@ variable "key_name" {
   default     = "opsnest-key"
 }
 
-variable "team_ip" {
-  description = "Team public IP allowed to SSH to the instances (port 22 on the security group)"
-  type        = string
-
-  validation {
-    condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$", var.team_ip))
-    error_message = "team_ip must be a single IPv4 address, e.g. \"203.0.113.10\" (supplied via the gitignored terraform.tfvars)."
-  }
-}
-
 variable "public_key_path" {
   description = "Path to the local SSH public key uploaded to AWS as the EC2 key pair (the private key never leaves this machine)"
   type        = string

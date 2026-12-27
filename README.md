@@ -123,9 +123,11 @@ terraform output
 ```
 
 This creates an EC2 key pair from the local public key (`~/.ssh/opsnest.pub`, the
-private key never leaves the workstation), a security group (SSH `22` from the team IP
-in the gitignored `terraform.tfvars`, `80`/`443` public, all other ports internal
-between the nodes), and two Ubuntu 24.04 `t3.micro` instances tagged
+private key never leaves the workstation), a security group (SSH `22` open to any
+source but key-only authentication — password auth is disabled on the images, the
+passphrase-protected shared key lives in the team password vault, and `fail2ban`/sshd
+hardening is applied by the Ansible base role; `80`/`443` public, all other ports
+internal between the nodes), and two Ubuntu 24.04 `t3.micro` instances tagged
 `Project=OpsNest`, `Role=master|worker`. Region, instance type and key name are
 variables with defaults in `variables.tf` (`eu-north-1` — the project region assigned
 to this account — `t3.micro`, `opsnest-key`). State is stored in a shared, versioned,

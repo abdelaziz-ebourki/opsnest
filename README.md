@@ -142,6 +142,14 @@ ssh -i ~/.ssh/opsnest ubuntu@$(terraform output -raw master_public_ip)
 ssh -i ~/.ssh/opsnest ubuntu@$(terraform output -raw worker_public_ip)
 ```
 
+After every start, regenerate the (gitignored) Ansible inventory from Terraform
+outputs — public IPs change on stop/start, except the master's Elastic IP stable
+address once allocated:
+
+```bash
+./scripts/generate-inventory.sh   # writes ansible/inventory/hosts.yml
+```
+
 ## Cost control
 
 ### Budget alarm

@@ -24,6 +24,7 @@ terraform.rc
 
 # --- Ansible ---
 *.retry
+ansible/inventory/hosts.yml
 
 # --- Secrets & local config ---
 .env

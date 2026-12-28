@@ -2,7 +2,7 @@
 - name: Install k3s server
   ansible.builtin.shell: |
     set -o pipefail
-    curl -sfL https://get.k3s.io | sh -s - server --write-kubeconfig-mode 644
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -s - server --write-kubeconfig-mode 644
   args:
     executable: /bin/bash
     creates: /usr/local/bin/k3s

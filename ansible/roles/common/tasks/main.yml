@@ -3,7 +3,6 @@
   ansible.builtin.apt:
     update_cache: true
     cache_valid_time: 3600
-  check_mode: false
 
 - name: Install base packages
   ansible.builtin.apt:
@@ -66,6 +65,8 @@
     proto: "{{ item.proto }}"
   loop:
     - { port: "22", proto: "tcp" }
+    - { port: "80", proto: "tcp" }
+    - { port: "443", proto: "tcp" }
     - { port: "6443", proto: "tcp" }
     - { port: "8472", proto: "udp" }
     - { port: "10250", proto: "tcp" }

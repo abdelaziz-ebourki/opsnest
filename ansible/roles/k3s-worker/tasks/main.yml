@@ -1,0 +1,9 @@
+- name: Install k3s agent
+  ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -
+  environment:
+    INSTALL_K3S_VERSION: "v1.37.4+k3s1"
+    K3S_URL: "https://{{ hostvars['opsnest-master'].ansible_default_ipv4.address }}:6443"
+    K3S_TOKEN: "{{ hostvars['opsnest-master'].k3s_node_token }}"
+  args:
+    creates: /usr/local/bin/k3s
+  no_log: true

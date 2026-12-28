@@ -1,9 +1,26 @@
 - name: Install k3s agent
-  ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -sfL https://get.k3s.io | sh -
   environment:
     INSTALL_K3S_VERSION: "v1.37.4+k3s1"
     K3S_URL: "https://{{ hostvars['opsnest-master'].ansible_default_ipv4.address }}:6443"
     K3S_TOKEN: "{{ hostvars['opsnest-master'].k3s_node_token }}"
   args:
+    executable: /bin/bash
     creates: /usr/local/bin/k3s
   no_log: true
+  when: not ansible_check_mode
+
+- name: Ensure k3s agent service is enabled and running
+  ansible.builtin.systemd:
+    name: k3s-agent
+    enabled: true
+    state: started
+  when: not ansible_check_mode
+
+- name: Wait for the k3s agent containerd socket
+  ansible.builtin.wait_for:
+    path: /run/k3s/containerd/containerd.sock
+    timeout: 120
+  when: not ansible_check_mode

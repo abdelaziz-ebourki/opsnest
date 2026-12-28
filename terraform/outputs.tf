@@ -1,6 +1,6 @@
 output "master_public_ip" {
   description = "Public IP of the master node"
-  value       = aws_instance.nodes["master"].public_ip
+  value       = aws_eip.master.public_ip
 }
 
 output "worker_public_ip" {

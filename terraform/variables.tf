@@ -21,3 +21,9 @@ variable "public_key_path" {
   type        = string
   default     = "~/.ssh/opsnest.pub"
 }
+
+variable "master_instance_type" {
+  description = "EC2 instance type for the master node (k3s control plane needs more RAM than the worker)"
+  type        = string
+  default     = "t3.medium"
+}

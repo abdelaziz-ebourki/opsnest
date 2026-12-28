@@ -1,29 +1,29 @@
-# Accès au cluster k3s
+# Accessing the k3s cluster
 
-## Prérequis
-- WSL2/Linux avec ansible, ssh et kubectl
-- Votre clé publique ajoutée sur le master et le worker (utilisateur `ubuntu`)
-- `ansible/inventory/hosts.yml` à jour (IPs et chemin de votre clé)
+## Prerequisites
+- WSL2/Linux with ansible, ssh and kubectl
+- Your public key added on the master and the worker (`ubuntu` user)
+- `ansible/inventory/hosts.yml` up to date (IPs and your key path)
 
-## Joindre le worker
+## Join the worker
 ```bash
 eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/<VOTRE_CLE>
+ssh-add ~/.ssh/<YOUR_KEY>
 cd ansible
 ansible-playbook site.yml
 ```
 
-## Récupérer le kubeconfig
+## Retrieve the kubeconfig
 ```bash
 mkdir -p ~/.kube
-scp -i ~/.ssh/<VOTRE_CLE> ubuntu@<MASTER_IP>:/etc/rancher/k3s/k3s.yaml ~/.kube/opsnest.yaml
+scp -i ~/.ssh/<YOUR_KEY> ubuntu@<MASTER_IP>:/etc/rancher/k3s/k3s.yaml ~/.kube/opsnest.yaml
 chmod 600 ~/.kube/opsnest.yaml
 ```
 
-## Accéder à l'API (tunnel SSH)
-Le port 6443 n'est pas ouvert dans le security group AWS.
+## Access the API (SSH tunnel)
+Port 6443 is not open in the AWS security group.
 ```bash
-ssh -i ~/.ssh/<VOTRE_CLE> -f -N -L 6443:127.0.0.1:6443 ubuntu@<MASTER_IP>
+ssh -i ~/.ssh/<YOUR_KEY> -f -N -L 6443:127.0.0.1:6443 ubuntu@<MASTER_IP>
 export KUBECONFIG=~/.kube/opsnest.yaml
 kubectl get nodes
 ```
@@ -35,5 +35,5 @@ kubectl rollout status deployment/smoke-test --timeout=90s
 kubectl delete deployment smoke-test
 ```
 
-## Sécurité
-Ne jamais versionner la clé privée, le token k3s ni le kubeconfig.
+## Security
+Never commit the private key, the k3s token, or the kubeconfig.

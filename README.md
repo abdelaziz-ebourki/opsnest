@@ -201,19 +201,19 @@ destroy) → `terraform apply destroy.tfplan` → `terraform plan -out=instance.
 `describe-instances` output (state `terminated`) for about an hour; recreated instances
 get new IDs, security group and public IPs.
 
-## Images Docker
+## Docker images
 
-Le `Dockerfile` construit l'image de l'API. Chaque image est taguée avec le hash court du commit Git, au format `opsnest/api:<short-sha>`.
+The `Dockerfile` builds the API image. Each image is tagged with the short Git commit hash, in the format `opsnest/api:<short-sha>`.
 
-Exemple : `opsnest/api:b3f7bac`
+Example: `opsnest/api:b3f7bac`
 
-Le hash est celui de `git rev-parse --short HEAD`, donc une image correspond toujours à un commit précis.
+The hash is that of `git rev-parse --short HEAD`, so an image always corresponds to a precise commit.
 
-### Construire et lancer une image
+### Build and run an image
 
 ```bash
 docker build -t opsnest/api:$(git rev-parse --short HEAD) .
 docker run --rm -p 8000:8000 opsnest/api:$(git rev-parse --short HEAD)
 ```
 
-Le tag `opsnest/api:dev` est réservé au développement local, avec `docker compose up --build`.
+The `opsnest/api:dev` tag is reserved for local development, with `docker compose up --build`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Génère ansible/inventory/hosts.yml à partir des sorties Terraform.
+# Generate ansible/inventory/hosts.yml from Terraform outputs.
 set -euo pipefail
 
 export AWS_PROFILE="${AWS_PROFILE:-main-iam-user}"
@@ -26,4 +26,4 @@ all:
     ansible_ssh_private_key_file: ~/.ssh/opsnest
     ansible_python_interpreter: /usr/bin/python3
 EOF
-echo "hosts.yml généré : master=${MASTER_IP} worker=${WORKER_IP}"
+echo "hosts.yml generated: master=${MASTER_IP} worker=${WORKER_IP}"

@@ -10,3 +10,9 @@
   become: true
   roles:
     - k3s-master
+
+- name: Join k3s worker
+  hosts: worker
+  become: true
+  roles:
+    - k3s-worker

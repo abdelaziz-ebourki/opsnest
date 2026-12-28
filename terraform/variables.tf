@@ -5,9 +5,9 @@ variable "aws_region" {
 }
 
 variable "instance_type" {
-  description = "EC2 instance type for the master and worker nodes"
+  description = "EC2 instance type for the master and worker nodes (t3.small: 2 GB RAM — t3.micro thrashes under k3s server + Docker)"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "key_name" {

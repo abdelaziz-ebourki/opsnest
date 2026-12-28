@@ -105,8 +105,3 @@ def test_patch_rejects_null_name(client):
         "id": 1, "name": "gateway", "description": "Edge proxy"
     }
     assert client.patch("/items/1", json={"description": None}).status_code == 200
-
-
-def test_red_path_intentional_failure(client):
-    """PROJ-53: fails on purpose to prove the pipeline goes red; reverted next."""
-    assert client.get("/health").status_code == 500

@@ -51,5 +51,39 @@ pipeline {
                 }
             }
         }
+
+        stage('Build and push') {
+            steps {
+                script {
+                    env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
+                }
+                // The Jenkins container talks to the host Docker daemon
+                // through the mounted socket, so this builds on the master.
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_PASSWORD')]) {
+                    sh '''
+                        echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USER" --password-stdin
+                        docker build -t realabdelaziz/opsnest-api:$IMAGE_TAG .
+                        docker push realabdelaziz/opsnest-api:$IMAGE_TAG
+                    '''
+                }
+                sh 'docker logout || true'
+                // Keep the small master disk from filling with stale layers.
+                sh 'docker image prune -f || true'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // Red lint/test stages above block this stage by construction.
+                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh '''
+                        kubectl set image deployment/opsnest api=realabdelaziz/opsnest-api:$IMAGE_TAG -n opsnest
+                        kubectl rollout status deployment/opsnest -n opsnest --timeout=180s
+                        kubectl exec -n opsnest -c api deploy/opsnest -- \
+                          python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health', timeout=10).read().decode())"
+                    '''
+                }
+            }
+        }
     }
 }

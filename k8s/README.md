@@ -43,3 +43,4 @@ image-pull secret is required.
 | `deployment.yaml` | Deployment `opsnest`, 2 replicas, `/health` probes |
 | `service.yaml` | Service `opsnest`, ClusterIP 80 → container 8000 |
 | `ingress.yaml` | Ingress `opsnest` (Traefik), path `/` → Service `opsnest` |
+| `hpa.yaml` | HorizontalPodAutoscaler `opsnest`, CPU 60%, 2–4 replicas |

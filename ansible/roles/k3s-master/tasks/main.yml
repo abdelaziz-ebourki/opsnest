@@ -2,10 +2,39 @@
 - name: Install k3s server
   ansible.builtin.shell: |
     set -o pipefail
-    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -s - server --write-kubeconfig-mode 644
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -s - server --write-kubeconfig-mode 644 --tls-san host.docker.internal --tls-san 172.17.0.1
   args:
     executable: /bin/bash
     creates: /usr/local/bin/k3s
+
+# The install task above is skipped when k3s already exists (creates:), so
+# on existing nodes the serving-certificate SANs are applied through a
+# systemd drop-in: Jenkins (in Docker on this host) reaches the API as
+# https://host.docker.internal:6443 and kubectl verifies that hostname
+# against the certificate. The empty ExecStart= resets the unit's
+# multi-line command before redefining it on one line.
+- name: Create k3s systemd drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/k3s.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configure k3s apiserver TLS SANs for Jenkins kubeconfig access
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/k3s.service.d/opsnest-tls-san.conf
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/local/bin/k3s server --write-kubeconfig-mode 644 --tls-san host.docker.internal --tls-san 172.17.0.1
+    mode: "0644"
+  register: k3s_tls_san_unit
+
+- name: Restart k3s to apply the TLS SANs
+  ansible.builtin.systemd:
+    name: k3s
+    daemon_reload: true
+    state: restarted
+  when: k3s_tls_san_unit.changed and not ansible_check_mode
 
 - name: Ensure k3s service is enabled and running
   ansible.builtin.systemd:

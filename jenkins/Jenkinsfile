@@ -1,0 +1,55 @@
+// OpsNest CI pipeline (Jenkins job "Script Path": jenkins/Jenkinsfile).
+// The Jenkins image has no Python, so the quality stages run in a
+// python:3.12-slim container, the same base image as the application.
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Quality') {
+            agent {
+                docker {
+                    image 'python:3.12-slim'
+                    // Same node and workspace as the checkout above.
+                    reuseNode true
+                }
+            }
+            environment {
+                // The container runs with the Jenkins UID, which has no home there.
+                PIP_NO_CACHE_DIR = '1'
+                PIP_DISABLE_PIP_VERSION_CHECK = '1'
+            }
+            stages {
+                stage('Install dependencies') {
+                    steps {
+                        sh 'python -m venv --clear .venv'
+                        sh '.venv/bin/python -m pip install -r app/requirements-dev.txt'
+                    }
+                }
+                stage('Lint') {
+                    steps {
+                        sh '.venv/bin/python -m ruff check .'
+                    }
+                }
+                stage('Test') {
+                    steps {
+                        // Options (coverage, test paths) come from pytest.ini.
+                        sh '.venv/bin/python -m pytest'
+                    }
+                }
+            }
+        }
+    }
+}

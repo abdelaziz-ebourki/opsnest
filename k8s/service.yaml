@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opsnest
+  namespace: opsnest
+  labels:
+    app: opsnest
+spec:
+  type: ClusterIP
+  selector:
+    app: opsnest
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

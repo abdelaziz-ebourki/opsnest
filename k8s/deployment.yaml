@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsnest
+  namespace: opsnest
+  labels:
+    app: opsnest
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: opsnest
+  template:
+    metadata:
+      labels:
+        app: opsnest
+    spec:
+      containers:
+        - name: api
+          # Placeholder tag: the Jenkins deploy stage replaces this with
+          # the exact short-SHA image it just built and pushed.
+          image: realabdelaziz/opsnest-api:dev
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: opsnest-config
+            - secretRef:
+                name: opsnest-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10

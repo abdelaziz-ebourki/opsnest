@@ -4,6 +4,9 @@ A complete DevOps platform on AWS: a containerized FastAPI service deployed to a
 two-node k3s cluster, provisioned with Terraform, configured with Ansible, delivered
 by a Jenkins CI/CD pipeline, and monitored with Prometheus, Grafana and Loki.
 
+![Pipeline](docs/build-badge.svg)
+Last verified full pipeline run: build #7 SUCCESS in 1m51s on commit `2682cd8` — see [docs/ci-cd.md](docs/ci-cd.md).
+
 Developed by a team of five as the final project of the DevOps module,
 Master DSBD & IA, Faculté des Sciences Ben M'Sik, Université Hassan II de Casablanca.
 
@@ -11,7 +14,7 @@ Master DSBD & IA, Faculté des Sciences Ben M'Sik, Université Hassan II de Casa
 
 ```mermaid
 flowchart LR
-    subgraph AWS["k3s cluster · AWS free tier (2 × t3.micro, Ubuntu 24.04)"]
+    subgraph AWS["k3s cluster · AWS free tier (2 × t3.small, Ubuntu 24.04)"]
         direction LR
         subgraph Master["master node"]
             Server["k3s server"]

@@ -7,3 +7,5 @@ resources:
   - secret.example.yaml
   - deployment.yaml
   - service.yaml
+  - ingress.yaml
+  - hpa.yaml

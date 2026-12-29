@@ -153,6 +153,21 @@ address once allocated:
 ./scripts/generate-inventory.sh   # writes ansible/inventory/hosts.yml
 ```
 
+## Accessing the deployed application
+
+The API is exposed through the k3s Traefik ingress (`k8s/ingress.yaml`) on
+the master's public IP — a stable Elastic IP once allocated:
+
+```bash
+MASTER_IP=$(terraform -chdir=terraform output -raw master_public_ip)
+curl http://$MASTER_IP/health   # {"status":"ok"}
+curl http://$MASTER_IP/docs     # Swagger UI (same URLs work in a browser)
+```
+
+Apply the ingress on its own (`kubectl apply -f k8s/ingress.yaml`); re-running
+`kubectl apply -k k8s/` would reset the Deployment image to the manifest
+placeholder — see the caution in [docs/ci-cd.md](docs/ci-cd.md).
+
 ## Cost control
 
 ### Budget alarm

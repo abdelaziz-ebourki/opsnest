@@ -42,3 +42,4 @@ image-pull secret is required.
 | `secret.example.yaml` | Secret `opsnest-secrets` (example values only) |
 | `deployment.yaml` | Deployment `opsnest`, 2 replicas, `/health` probes |
 | `service.yaml` | Service `opsnest`, ClusterIP 80 → container 8000 |
+| `ingress.yaml` | Ingress `opsnest` (Traefik), path `/` → Service `opsnest` |

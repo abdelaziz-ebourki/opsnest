@@ -92,7 +92,7 @@ resource "aws_security_group" "opsnest" {
 }
 
 resource "aws_instance" "nodes" {
-  for_each = toset(["master", "worker"])
+  for_each = toset(["master", "worker", "monitoring"])
 
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type

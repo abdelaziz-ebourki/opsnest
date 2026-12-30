@@ -1,6 +1,18 @@
+# kube-prometheus-stack values for the t3.small dedicated monitoring node.
+# The monitoring node carries label opsnest.io/role=monitoring and taint
+# opsnest.io/monitoring=true:NoSchedule, so only workloads tolerating that
+# taint and selecting the label schedule there. node-exporter is the
+# exception: it runs on every node via a broad Exists toleration.
 prometheus:
   prometheusSpec:
     retention: 2d
+    nodeSelector:
+      opsnest.io/role: monitoring
+    tolerations:
+      - key: opsnest.io/monitoring
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -19,6 +31,13 @@ prometheus:
 alertmanager:
   alertmanagerSpec:
     retention: 48h
+    nodeSelector:
+      opsnest.io/role: monitoring
+    tolerations:
+      - key: opsnest.io/monitoring
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
     resources:
       requests:
         cpu: 50m
@@ -28,6 +47,13 @@ alertmanager:
         memory: 256Mi
 
 grafana:
+  nodeSelector:
+    opsnest.io/role: monitoring
+  tolerations:
+    - key: opsnest.io/monitoring
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
   resources:
     requests:
       cpu: 100m
@@ -44,3 +70,25 @@ grafana:
       enabled: true
       label: grafana_datasource
       labelValue: "1"
+
+prometheusOperator:
+  nodeSelector:
+    opsnest.io/role: monitoring
+  tolerations:
+    - key: opsnest.io/monitoring
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+
+kube-state-metrics:
+  nodeSelector:
+    opsnest.io/role: monitoring
+  tolerations:
+    - key: opsnest.io/monitoring
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+
+nodeExporter:
+  tolerations:
+    - operator: Exists

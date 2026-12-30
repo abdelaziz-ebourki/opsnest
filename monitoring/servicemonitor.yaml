@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: opsnest
+  namespace: opsnest
+  labels:
+    app: opsnest
+    # Required so the Prometheus instance (release kube-prometheus-stack)
+    # selects this ServiceMonitor.
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: opsnest
+  namespaceSelector:
+    matchNames:
+      - opsnest
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

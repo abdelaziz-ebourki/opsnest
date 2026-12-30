@@ -105,3 +105,10 @@ def test_patch_rejects_null_name(client):
         "id": 1, "name": "gateway", "description": "Edge proxy"
     }
     assert client.patch("/items/1", json={"description": None}).status_code == 200
+
+
+def test_metrics_endpoint(client):
+    client.get("/health")
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert 'http_requests_total{handler="/health",method="GET",status="2xx"}' in response.text

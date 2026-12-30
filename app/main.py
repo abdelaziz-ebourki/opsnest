@@ -1,7 +1,11 @@
 from fastapi import FastAPI, HTTPException, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field, model_validator
 
 app = FastAPI(title="OpsNest API")
+
+# Prometheus exposition at /metrics (scraped via ServiceMonitor, see monitoring/).
+Instrumentator().instrument(app).expose(app)
 
 
 class ItemCreate(BaseModel):
